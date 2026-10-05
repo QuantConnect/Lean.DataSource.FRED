@@ -33,7 +33,8 @@ namespace QuantConnect.DataSource
 
         public FxMacroDataClient(HttpClient httpClient = null, string baseUrl = DefaultBaseUrl, string apiKey = null)
         {
-            _httpClient = httpClient ?? new HttpClient();
+            // Redirects are not followed, so the API key is never re-sent to another host.
+            _httpClient = httpClient ?? new HttpClient(new HttpClientHandler { AllowAutoRedirect = false });
             _ownsClient = httpClient == null;
             _baseUrl = baseUrl.EndsWith("/") ? baseUrl.Substring(0, baseUrl.Length - 1) : baseUrl;
             _apiKey = string.IsNullOrWhiteSpace(apiKey) ? Config.Get("fxmacrodata-api-key") : apiKey;
